@@ -1,7 +1,13 @@
 #include <stdio.h>
 #include <stdbool.h>
 #include <time.h>
-#include <windows.h>
+#ifdef _WIN32
+    #include <windows.h>
+    #define SLEEP_MS(ms) Sleep(ms)
+#else
+    #include <unistd.h>
+    #define SLEEP_MS(ms) usleep((ms) * 1000)
+#endif
 
 int main(){
     time_t rawtime = 0;   //Epoch Jan 1 1970
@@ -19,10 +25,12 @@ int main(){
         pTime = localtime(&rawtime);
 
         
-        printf("\r%02d:%02d:%02d",pTime->tm_hour,pTime->tm_min,pTime->tm_sec);
-        //Deference the pointer and then print current hour,min,sec
-
-        Sleep(1000);
+        if (pTime != NULL) {
+            printf("\r%02d:%02d:%02d", pTime->tm_hour, pTime->tm_min, pTime->tm_sec);//Deference the pointer and then print current hour,min,sec
+            fflush(stdout); // Force instant output update
+        }
+        
+        SLEEP_MS(1000);
     }
 
     return 0;
